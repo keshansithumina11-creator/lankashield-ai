@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LankaShield AI | All-Island Agentic Climate & Authority Network</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    #sl-map {
+      height: 360px;
+      width: 100%;
+      border-radius: 0.75rem;
+      z-index: 1;
+      background-color: #e0f2fe;
+    }
+    .pulse-dot {
+      animation: pulseRing 2s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
+      70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50">
+
+  <!-- Top Navigation: Brand + Global 4-Language Switcher + Gemini API Key -->
+  <header class="bg-white border-b border-sky-100 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-sky-600 flex items-center justify-center text-white font-bold text-lg shadow-sm shrink-0">
+          LS
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-lg font-bold text-slate-900 tracking-tight">LankaShield AI</h1>
+            <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span>
+              <span data-i18n="netBadge">All-Island 25-District Agent Mesh</span>
+            </span>
+          </div>
+          <p data-i18n="subtitle" class="text-xs text-slate-500">
+            Autonomous Google AI Agents connecting every village &amp; farm in Sri Lanka to DMC, NBRO &amp; Local Authorities
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- Global Preferred Language Selector -->
+        <div class="flex items-center bg-sky-50 border border-sky-200 rounded-xl p-1">
+          <span data-i18n="langLabel" class="text-[11px] font-semibold text-sky-800 px-2">Language:</span>
+          <button onclick="setGlobalLanguage('en')" id="glang-en" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-sky-600 text-white cursor-pointer transition">English</button>
+          <button onclick="setGlobalLanguage('si')" id="glang-si" class="px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-700 hover:bg-white cursor-pointer transition">සිංහල</button>
+          <button onclick="setGlobalLanguage('singlish')" id="glang-singlish" class="px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-700 hover:bg-white cursor-pointer transition">Singlish</button>
+          <button onclick="setGlobalLanguage('ta')" id="glang-ta" class="px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-700 hover:bg-white cursor-pointer transition">தமிழ்</button>
+        </div>
+
+        <!-- Gemini API Key Input -->
+        <div class="flex items-center gap-1.5">
+          <input
+            id="gemini-api-key"
+            type="password"
+            placeholder="Google AI Studio Key"
+            class="w-44 sm:w-52 text-xs px-3 py-2 rounded-lg border border-sky-200 bg-sky-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+          />
+          <button
+            onclick="saveApiKey()"
+            data-i18n="saveKeyBtn"
+            class="px-3 py-2 text-xs font-semibold rounded-lg bg-sky-600 text-white hover:bg-sky-700 transition cursor-pointer"
+          >
+            Save Key
+          </button>
+          <span id="key-status" class="text-[11px] font-medium text-slate-400">Not set</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Core Agentic Network Architecture Strip -->
+    <section class="bg-white rounded-2xl border border-sky-200 p-4 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 data-i18n="meshTitle" class="text-sm font-bold text-slate-800">Core Google AI Agent Orchestration Mesh</h2>
+          <p data-i18n="meshDesc" class="text-xs text-slate-500">Live multi-agent pipeline resolving any Sri Lankan coordinate to its exact DS Division, District DDMCU, NBRO &amp; local responders</p>
+        </div>
+        <span id="incident-id-badge" class="text-xs font-mono bg-slate-100 text-slate-700 px-3 py-1 rounded-lg border border-slate-200">
+          Island Mesh: 25 Districts Ready
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- Agent 1 -->
+        <div class="p-3 rounded-xl border border-sky-100 bg-sky-50/40 transition">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-800">Agent 01 | Geo-Sentinel</span>
+            <span id="agent-status-1" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">ACTIVE</span>
+          </div>
+          <div data-i18n="ag1Title" class="text-xs font-bold text-slate-800 mt-1">All-Island Geo &amp; Hydro Agent</div>
+          <p data-i18n="ag1Desc" class="text-[11px] text-slate-500 mt-0.5">Reverse-geocodes any village/DS division &amp; streams 72h rain, soil &amp; river flow.</p>
+        </div>
+
+        <!-- Agent 2 -->
+        <div class="p-3 rounded-xl border border-sky-100 bg-sky-50/40 transition">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-800">Agent 02 | Grounding</span>
+            <span id="agent-status-2" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">STANDBY</span>
+          </div>
+          <div data-i18n="ag2Title" class="text-xs font-bold text-slate-800 mt-1">Met / DMC / NBRO Verifier</div>
+          <p data-i18n="ag2Desc" class="text-[11px] text-slate-500 mt-0.5">Uses Gemini Google Search Grounding to verify live district warnings &amp; local offices.</p>
+        </div>
+
+        <!-- Agent 3 -->
+        <div class="p-3 rounded-xl border border-sky-100 bg-sky-50/40 transition">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Agent 03 | Dispatcher</span>
+            <span id="agent-status-3" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">STANDBY</span>
+          </div>
+          <div data-i18n="ag3Title" class="text-xs font-bold text-slate-800 mt-1">Authority Routing Tool Agent</div>
+          <p data-i18n="ag3Desc" class="text-[11px] text-slate-500 mt-0.5">Executes Gemini Function Calling to connect with exact DDMCU, NBRO, Police &amp; DS.</p>
+        </div>
+
+        <!-- Agent 4 -->
+        <div class="p-3 rounded-xl border border-sky-100 bg-sky-50/40 transition">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Agent 04 | Co-Pilot</span>
+            <span id="agent-status-4" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">ONLINE</span>
+          </div>
+          <div data-i18n="ag4Title" class="text-xs font-bold text-slate-800 mt-1">4-Language Field &amp; GN Advisor</div>
+          <p data-i18n="ag4Desc" class="text-[11px] text-slate-500 mt-0.5">2-way Sinhala, Singlish, Tamil &amp; English guidance grounded in local telemetry.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- All-Island Location Finder + Resolved Jurisdiction Banner -->
+    <section class="bg-white rounded-2xl border border-sky-100 p-4 shadow-sm space-y-3">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <h2 data-i18n="sec1Title" class="text-sm font-bold text-slate-800">1. Search Any Village/Town in Sri Lanka, Use GPS, or Click Map</h2>
+          <p data-i18n="sec1Desc" class="text-xs text-slate-500">Works across all 25 districts and 331 Divisional Secretariat divisions island-wide</p>
+        </div>
+
+        <!-- Search Input + GPS Button -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative flex-1 sm:w-72">
+            <input
+              id="place-search-input"
+              type="text"
+              onkeydown="if(event.key==='Enter') searchSriLankaPlace()"
+              placeholder="Search any town/village (e.g. Deniyaya, Jaffna, Welimada)..."
+              class="w-full text-xs px-3.5 py-2 rounded-xl border border-sky-200 bg-sky-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+            />
+          </div>
+          <button
+            onclick="searchSriLankaPlace()"
+            id="place-search-btn"
+            data-i18n="searchBtn"
+            class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-sky-600 hover:bg-sky-700 text-white transition cursor-pointer"
+          >
+            Find Place
+          </button>
+          <button
+            onclick="useMyLiveGPS()"
+            data-i18n="gpsBtn"
+            class="px-3 py-2 text-xs font-semibold rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer"
+          >
+            Use My GPS
+          </button>
+        </div>
+      </div>
+
+      <!-- Search Results Dropdown (if multiple matches) -->
+      <div id="search-results-bar" class="hidden flex flex-wrap gap-1.5 pt-1"></div>
+
+      <!-- Resolved Area & Authority Jurisdiction Strip -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-1">
+        <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-100">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-sky-700">Resolved Area &amp; DS Division</div>
+          <div id="resolved-locality" class="text-xs font-bold text-slate-900 mt-0.5">Balangoda, Balangoda DS Division</div>
+          <div id="resolved-coords" class="text-[11px] font-mono text-slate-500 mt-0.5">6.6500°N, 80.7000°E</div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-100">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Administrative District &amp; Province</div>
+          <div id="resolved-district" class="text-xs font-bold text-slate-900 mt-0.5">Ratnapura District (Sabaragamuwa)</div>
+          <div id="resolved-hazard-profile" class="text-[11px] text-emerald-800 mt-0.5">NBRO Landslide &amp; Kalu/Walawe Basin Zone</div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-900 text-white">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-sky-300">Assigned District Authority (DDMCU)</div>
+          <div id="resolved-ddmcu" class="text-xs font-bold text-white mt-0.5">DDMCU Ratnapura: 045-2225522</div>
+          <div id="resolved-agencies" class="text-[11px] text-slate-300 mt-0.5">National EOC: 117 | NBRO: 011-2588946 | Crop: 1918</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Telemetry KPI Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl border border-sky-100 p-4 shadow-sm">
+        <div data-i18n="kpiRain" class="text-xs font-medium text-slate-500">72h Cumulative Rain</div>
+        <div id="kpi-rain72" class="text-2xl font-bold text-sky-700 mt-1">-- mm</div>
+        <div id="kpi-rain-sub" class="text-xs text-slate-500 mt-1">NBRO threshold watch</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-sky-100 p-4 shadow-sm">
+        <div data-i18n="kpiSoil" class="text-xs font-medium text-slate-500">Root-Zone Soil Moisture</div>
+        <div id="kpi-soil" class="text-2xl font-bold text-emerald-700 mt-1">-- %</div>
+        <div id="kpi-soil-sub" class="text-xs text-slate-500 mt-1">0 to 28 cm depth saturation</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-sky-100 p-4 shadow-sm">
+        <div data-i18n="kpiRiver" class="text-xs font-medium text-slate-500">River Basin Discharge</div>
+        <div id="kpi-river" class="text-2xl font-bold text-sky-700 mt-1">-- m³/s</div>
+        <div id="kpi-river-sub" class="text-xs text-slate-500 mt-1">GloFAS hydrological feed</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-sky-100 p-4 shadow-sm">
+        <div data-i18n="kpiGust" class="text-xs font-medium text-slate-500">Max Wind Gust (48h)</div>
+        <div id="kpi-gust" class="text-2xl font-bold text-slate-800 mt-1">-- km/h</div>
+        <div id="kpi-gust-sub" class="text-xs text-slate-500 mt-1">Crop lodging &amp; drift metric</div>
+      </div>
+    </section>
+
+    <!-- Middle Grid: Interactive All-Island Map + 72h Hydrology Chart -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-sky-100 p-4 shadow-sm flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <h3 data-i18n="mapTitle" class="text-sm font-bold text-slate-800">Interactive All-Island Jurisdiction Map</h3>
+          <span data-i18n="mapHint" class="text-xs text-slate-400">Click anywhere in Sri Lanka</span>
+        </div>
+        <div id="sl-map"></div>
+      </div>
+
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-sky-100 p-4 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h3 data-i18n="chartTitle" class="text-sm font-bold text-slate-800">72-Hour Antecedent Rainfall &amp; Soil Saturation Curve</h3>
+            <p data-i18n="chartDesc" class="text-xs text-slate-500">Tracks slope pore-water buildup leading to landslides &amp; runoff</p>
+          </div>
+          <span id="telemetry-status" class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">Ready</span>
+        </div>
+        <div class="relative h-72 w-full">
+          <canvas id="hydro-chart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Multimodal Field Scanner + Authority Dispatch Console -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left: Field Photo & Symptom Input -->
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-sky-100 p-5 shadow-sm space-y-4">
+        <div>
+          <h2 data-i18n="sec2Title" class="text-sm font-bold text-slate-800">2. Field Evidence &amp; Citizen / Farmer Report</h2>
+          <p data-i18n="sec2Desc" class="text-xs text-slate-500 mt-0.5">Upload a photo and type in English, සිංහල, Singlish, or தமிழ்</p>
+        </div>
+
+        <label class="block border-2 border-dashed border-sky-200 hover:border-sky-400 rounded-xl p-4 text-center cursor-pointer bg-sky-50/40 transition">
+          <input id="field-image-input" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
+          <div id="image-preview-container" class="space-y-1">
+            <p data-i18n="uploadTitle" class="text-xs font-semibold text-sky-700">Click to attach field photo (JPG / PNG / WebP)</p>
+            <p data-i18n="uploadSub" class="text-[11px] text-slate-400">Inspected by Sentinel Vision Agent alongside soil &amp; river data</p>
+          </div>
+          <img id="image-preview" class="hidden max-h-40 mx-auto rounded-lg object-cover shadow-sm" alt="Field preview" />
+        </label>
+
+        <div>
+          <label data-i18n="noteLabel" class="block text-xs font-semibold text-slate-700 mb-1">Field Observation (Any Language)</label>
+          <textarea
+            id="field-notes"
+            rows="3"
+            placeholder="e.g., Ape gedara pitipasse kanda pupurala mada wathura enawa / Muddy water seeping from slope behind house..."
+            class="w-full text-xs p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500"
+          ></textarea>
+        </div>
+
+        <button
+          id="analyze-btn"
+          onclick="runAgenticPipeline()"
+          class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-sky-600 to-emerald-600 hover:from-sky-700 hover:to-emerald-700 text-white font-semibold text-sm shadow-sm transition cursor-pointer flex items-center justify-center gap-2"
+        >
+          <span data-i18n="runBtn">Activate AI Agents &amp; Connect Local Authorities</span>
+        </button>
+      </div>
+
+      <!-- Right: Multi-Agent Intelligence & Authority Dispatch Output -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-sky-100 p-5 shadow-sm flex flex-col justify-between space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 data-i18n="sec3Title" class="text-sm font-bold text-slate-800">3. Autonomous Local Authority Routing &amp; Public Advisory</h2>
+            <p data-i18n="sec3Desc" class="text-xs text-slate-500">Discovers area-specific offices &amp; generates official dispatch packets in your language</p>
+          </div>
+          <div id="risk-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">
+            Awaiting Agent Run
+          </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="ai-loading" class="hidden py-12 text-center space-y-2">
+          <div class="w-8 h-8 border-4 border-sky-200 border-t-sky-600 rounded-full animate-spin mx-auto"></div>
+          <p id="loading-step-text" class="text-xs font-semibold text-sky-800">Agent 02: Verifying live Sri Lanka Met, DMC &amp; NBRO alerts for this area...</p>
+          <p class="text-[11px] text-slate-400">Chaining Grounding Agent -&gt; Authority Function-Calling Agent</p>
+        </div>
+
+        <!-- Empty State -->
+        <div id="ai-empty" class="py-10 text-center text-xs text-slate-400 space-y-1">
+          <p data-i18n="emptyTitle" class="font-medium text-slate-600">All-Island Agent network standing by.</p>
+          <p data-i18n="emptySub">Search any town, click anywhere on Sri Lanka, and click <strong>Activate AI Agents &amp; Connect Local Authorities</strong>.</p>
+        </div>
+
+        <!-- Results Container -->
+        <div id="ai-results" class="hidden space-y-4">
+          <!-- Grounding & Visual Synthesis -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-100">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-sky-800">Agent 02 | Live Area &amp; National Bulletins</div>
+              <p id="out-bulletins" class="text-xs text-slate-700 mt-1 leading-relaxed"></p>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-100">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Agent 01 | Telemetry &amp; Vision Fusion</div>
+              <p id="out-visual" class="text-xs text-slate-700 mt-1 leading-relaxed"></p>
+            </div>
+          </div>
+
+          <!-- Authority Dispatch Bridge (Function Calling Output) -->
+          <div class="p-4 rounded-xl bg-slate-900 text-slate-100 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+                <span class="text-xs font-bold tracking-wide text-emerald-300">AGENT 03 | LOCAL AUTHORITY DISPATCH BRIDGE</span>
+              </div>
+              <span id="dispatch-ticket-id" class="text-[11px] font-mono bg-slate-800 text-sky-300 px-2.5 py-0.5 rounded border border-slate-700">
+                TICKET #LS-0000
+              </span>
+            </div>
+
+            <!-- Routed Agency Chips -->
+            <div id="authority-targets" class="flex flex-wrap gap-1.5"></div>
+
+            <!-- AI-Discovered Local Offices (Divisional Secretariat, Police, Hospital, Irrigation) -->
+            <div id="discovered-local-offices" class="text-[11px] text-sky-200 bg-slate-800/70 border border-slate-700/80 rounded-lg px-3 py-2"></div>
+
+            <!-- Official SitRep -->
+            <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-3 text-xs font-mono text-slate-200 whitespace-pre-line leading-relaxed" id="dispatch-sitrep"></div>
+
+            <!-- 1-Click Direct Relay Actions to Local Authorities -->
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <a id="btn-call-dmc" href="tel:117" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition">
+                Call DMC 117
+              </a>
+              <a id="btn-call-ddmcu" href="tel:0452225522" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition">
+                Call District DDMCU
+              </a>
+              <a id="btn-email-ddmcu" href="#" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+                Email Official SitRep
+              </a>
+              <a id="btn-sms-authority" href="#" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+                SMS Relay
+              </a>
+              <a id="btn-wa-authority" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition">
+                WhatsApp Relay
+              </a>
+              <button onclick="copyDispatchSitrep()" id="copy-sitrep-btn" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-100 text-xs font-semibold cursor-pointer transition">
+                Copy SitRep
+              </button>
+            </div>
+
+            <!-- Collapsible Raw Gemini Function Call Trace for Judges -->
+            <details class="text-[11px] text-slate-400 pt-1">
+              <summary class="cursor-pointer hover:text-sky-300 font-semibold">Inspect Gemini Function-Calling Tool Payload (JSON)</summary>
+              <pre id="raw-tool-calls" class="mt-2 p-2.5 rounded bg-slate-950 text-emerald-300 overflow-x-auto text-[10px]"></pre>
+            </details>
+          </div>
+
+          <!-- 4-Language Advisory Card + Voice -->
+          <div class="border border-sky-100 rounded-xl p-3.5 bg-white">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="setAdvisoryTab('en')" id="tab-en" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-sky-600 text-white cursor-pointer">English</button>
+                <button onclick="setAdvisoryTab('si')" id="tab-si" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 cursor-pointer">සිංහල</button>
+                <button onclick="setAdvisoryTab('singlish')" id="tab-singlish" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 cursor-pointer">Singlish</button>
+                <button onclick="setAdvisoryTab('ta')" id="tab-ta" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 cursor-pointer">தமிழ்</button>
+              </div>
+              <button
+                onclick="speakAdvisory()"
+                data-i18n="voiceBtn"
+                class="px-3 py-1 text-xs font-semibold rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 cursor-pointer"
+              >
+                Play Voice Alert
+              </button>
+            </div>
+            <p id="out-localized-text" class="text-xs text-slate-800 leading-relaxed"></p>
+          </div>
+
+          <!-- Search Grounding Citations -->
+          <div id="grounding-box" class="hidden pt-1">
+            <div class="text-[11px] font-semibold text-slate-500 mb-1.5">Verified Google Search Grounding Sources:</div>
+            <div id="grounding-links" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Section: Agent 04 Interactive 2-Way Field & Officer Co-Pilot Chat -->
+    <section class="bg-white rounded-2xl border border-sky-100 p-5 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 data-i18n="chatTitle" class="text-sm font-bold text-slate-800">4. Agent 04 | Interactive Community &amp; Grama Niladhari Co-Pilot</h2>
+          <p data-i18n="chatDesc" class="text-xs text-slate-500">Ask questions about the selected village in English, සිංහල, Singlish, or தமிழ்</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="fillSampleQuestion('singlish')" class="text-[11px] px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 cursor-pointer">
+            Sample (Singlish): "Me pradeshayata naayayame awadanamak thiyenawada?"
+          </button>
+          <button onclick="fillSampleQuestion('en')" class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 cursor-pointer">
+            Sample (Farmer): "Is it safe to spray fertilizer here today?"
+          </button>
+        </div>
+      </div>
+
+      <div id="chat-history" class="h-48 overflow-y-auto rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2.5 text-xs">
+        <div class="p-2.5 rounded-lg bg-white border border-sky-100 text-slate-700">
+          <span class="font-bold text-sky-700">LankaShield Co-Pilot:</span>
+          <span data-i18n="chatWelcome">Search any village or click anywhere on the Sri Lanka map, then ask about local authorities, evacuation routes, or crop protection in English, සිංහල, Singlish, or தமிழ்.</span>
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <input
+          id="chat-input"
+          type="text"
+          onkeydown="if(event.key==='Enter') sendCopilotMessage()"
+          placeholder="Type your message in English, සිංහල, Singlish, or தமிழ்..."
+          class="flex-1 text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500"
+        />
+        <button
+          onclick="sendCopilotMessage()"
+          id="chat-send-btn"
+          data-i18n="sendBtn"
+          class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold cursor-pointer transition"
+        >
+          Ask Agent
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // --- Full 4-Language UI Translation Dictionary ---
+    const I18N = {
+      en: {
+        netBadge: "All-Island 25-District Agent Mesh",
+        subtitle: "Autonomous Google AI Agents connecting every village & farm in Sri Lanka to DMC, NBRO & Local Authorities",
+        langLabel: "Language:",
+        saveKeyBtn: "Save Key",
+        meshTitle: "Core Google AI Agent Orchestration Mesh",
+        meshDesc: "Live multi-agent pipeline resolving any Sri Lankan coordinate to its exact DS Division, District DDMCU, NBRO & local responders",
+        ag1Title: "All-Island Geo & Hydro Agent",
+        ag1Desc: "Reverse-geocodes any village/DS division & streams 72h rain, soil & river flow.",
+        ag2Title: "Met / DMC / NBRO Verifier",
+        ag2Desc: "Uses Gemini Google Search Grounding to verify live district warnings & local offices.",
+        ag3Title: "Authority Routing Tool Agent",
+        ag3Desc: "Executes Gemini Function Calling to connect with exact DDMCU, NBRO, Police & DS.",
+        ag4Title: "4-Language Field & GN Advisor",
+        ag4Desc: "2-way Sinhala, Singlish, Tamil & English guidance grounded in local telemetry.",
+        sec1Title: "1. Search Any Village/Town in Sri Lanka, Use GPS, or Click Map",
+        sec1Desc: "Works across all 25 districts and 331 Divisional Secretariat divisions island-wide",
+        searchBtn: "Find Place",
+        gpsBtn: "Use My GPS",
+        kpiRain: "72h Cumulative Rain",
+        kpiSoil: "Root-Zone Soil Moisture",
+        kpiRiver: "River Basin Discharge",
+        kpiGust: "Max Wind Gust (48h)",
+        mapTitle: "Interactive All-Island Jurisdiction Map",
+        mapHint: "Click anywhere in Sri Lanka",
+        chartTitle: "72-Hour Antecedent Rainfall & Soil Saturation Curve",
+        chartDesc: "Tracks slope pore-water buildup leading to landslides & runoff",
+        sec2Title: "2. Field Evidence & Citizen / Farmer Report",
+        sec2Desc: "Upload a photo and type in English, සිංහල, Singlish, or தமிழ்",
+        uploadTitle: "Click to attach field photo (JPG / PNG / WebP)",
+        uploadSub: "Inspected by Sentinel Vision Agent alongside soil & river data",
+        noteLabel: "Field Observation (Any Language)",
+        runBtn: "Activate AI Agents & Connect Local Authorities",
+        sec3Title: "3. Autonomous Local Authority Routing & Public Advisory",
+        sec3Desc: "Discovers area-specific offices & generates official dispatch packets in your language",
+        emptyTitle: "All-Island Agent network standing by.",
+        emptySub: "Search any town, click anywhere on Sri Lanka, and click Activate AI Agents & Connect Local Authorities.",
+        voiceBtn: "Play Voice Alert",
+        chatTitle: "4. Agent 04 | Interactive Community & Grama Niladhari Co-Pilot",
+        chatDesc: "Ask questions about the selected village in English, සිංහල, Singlish, or தமிழ்",
+        chatWelcome: "Search any village or click anywhere on the Sri Lanka map, then ask about local authorities, evacuation routes, or crop protection in English, සිංහල, Singlish, or தமிழ்.",
+        sendBtn: "Ask Agent"
+      },
+      si: {
+        netBadge: "දිස්ත්‍රික්ක 25 පුරා විහිදුණු AI ජාලය",
+        subtitle: "ශ්‍රී ලංකාවේ ඕනෑම ගමක් හෝ ගොවිබිමක් DMC, NBRO සහ ප්‍රාදේශීය ආයතන වෙත සම්බන්ධ කරන Google AI පද්ධතිය",
+        langLabel: "භාෂාව:",
+        saveKeyBtn: "සුරකින්න",
+        meshTitle: "Google AI නියෝජිත ජාල ව්‍යුහය (Agent Mesh)",
+        meshDesc: "ඕනෑම ප්‍රදේශයක ප්‍රාදේශීය ලේකම් කොට්ඨාසය, දිස්ත්‍රික් ආපදා ඒකකය (DDMCU) සහ NBRO සම්බන්ධ කරන සජීවී පද්ධතිය",
+        ag1Title: "භූගෝලීය හා ජල විද්‍යා නියෝජිත",
+        ag1Desc: "ඕනෑම ගමක් හඳුනාගෙන පැය 72 වර්ෂාපතනය, පසෙහි තෙතමනය හා ගංගා මට්ටම ලබා ගනී.",
+        ag2Title: "Met / DMC / NBRO සත්‍යාපක",
+        ag2Desc: "Google Search හරහා අදාළ දිස්ත්‍රික්කයේ සජීවී නිවේදන සහ ප්‍රාදේශීය කාර්යාල සොයයි.",
+        ag3Title: "ආයතන සම්බන්ධීකරණ නියෝජිත",
+        ag3Desc: "DDMCU, NBRO, පොලිසිය සහ ප්‍රාදේශීය ලේකම් කාර්යාල වෙත පණිවිඩ යොමු කරයි.",
+        ag4Title: "භාෂා 4 උපදේශක නියෝජිත",
+        ag4Desc: "සිංහල, Singlish, දෙමළ සහ ඉංග්‍රීසි භාෂාවලින් සජීවී උපදෙස් ලබා දෙයි.",
+        sec1Title: "1. ශ්‍රී ලංකාවේ ඕනෑම ගමක්/නගරයක් සොයන්න හෝ සිතියම මත ක්ලික් කරන්න",
+        sec1Desc: "දිස්ත්‍රික්ක 25 සහ ප්‍රාදේශීය ලේකම් කොට්ඨාස 331 පුරා ක්‍රියාත්මක වේ",
+        searchBtn: "සොයන්න",
+        gpsBtn: "මගේ ස්ථානය (GPS)",
+        kpiRain: "පැය 72 මුළු වර්ෂාපතනය",
+        kpiSoil: "පසෙහි තෙතමනය (0-28 cm)",
+        kpiRiver: "ගංගා ජල ගැලීම",
+        kpiGust: "උපරිම සුළං වේගය (පැය 48)",
+        mapTitle: "සමස්ත ශ්‍රී ලංකා සජීවී සිතියම",
+        mapHint: "ඕනෑම තැනක් ක්ලික් කරන්න",
+        chartTitle: "පැය 72 වර්ෂාපතන සහ පසෙහි තෙතමන ප්‍රස්ථාරය",
+        chartDesc: "නායයෑම් සහ ගංවතුර අවදානම පූර්වව හඳුනා ගැනීම",
+        sec2Title: "2. ක්ෂේත්‍ර ඡායාරූප සහ නිරීක්ෂණ ඇතුළත් කරන්න",
+        sec2Desc: "ඡායාරූපයක් එක් කර ඔබේ භාෂාවෙන් විස්තරය ලියන්න",
+        uploadTitle: "ඡායාරූපයක් එක් කිරීමට ක්ලික් කරන්න",
+        uploadSub: "පසෙහි තෙතමනය සමඟ AI මගින් පරීක්ෂා කෙරේ",
+        noteLabel: "ඔබේ නිරීක්ෂණය",
+        runBtn: "AI නියෝජිතයන් ක්‍රියාත්මක කර ප්‍රාදේශීය ආයතන සම්බන්ධ කරන්න",
+        sec3Title: "3. ප්‍රාදේශීය ආයතන සම්බන්ධීකරණය සහ මහජන උපදෙස්",
+        sec3Desc: "අදාළ ප්‍රදේශයේ කාර්යාල හඳුනාගෙන සකස් කළ සජීවී වාර්තාව",
+        emptyTitle: "සමස්ත ලංකා AI ජාලය සූදානම්.",
+        emptySub: "ඕනෑම නගරයක් සොයා හෝ සිතියම ක්ලික් කර ඉහත බොත්තම ඔබන්න.",
+        voiceBtn: "හඬ පණිවිඩය අසන්න",
+        chatTitle: "4. සජීවී ප්‍රජා සහ ග්‍රාම නිලධාරී AI සහායක",
+        chatDesc: "සිංහල, Singlish, දෙමළ හෝ ඉංග්‍රීසි භාෂාවෙන් ඕනෑම ප්‍රශ්නයක් අසන්න",
+        chatWelcome: "ආයුබෝවන්! ඕනෑම ගමක් තෝරා ප්‍රාදේශීය ආයතන, ආරක්ෂිත පියවර හෝ වගා උපදෙස් විමසන්න.",
+        sendBtn: "අසන්න"
+      },
+      singlish: {
+        netBadge: "All-Island 25-District Agent Mesh",
+        subtitle: "Lankawe ona gamak ho waththak DMC, NBRO saha local authorities walata kelinma connect karana Google AI network eka",
+        langLabel: "Bhashawa:",
+        saveKeyBtn: "Key Save Karanna",
+        meshTitle: "Google AI Agent Orchestration Mesh Eka",
+        meshDesc: "Ona coordinate ekaka DS Division eka, District DDMCU eka saha local responders la auto hoyana live agent pipeline eka",
+        ag1Title: "All-Island Geo & Hydro Agent",
+        ag1Desc: "Ona gamak reverse-geocode karala peya 72 wassa, soil & ganga level eka gannawa.",
+        ag2Title: "Met / DMC / NBRO Verifier",
+        ag2Desc: "Google Search haraha ada dawase district alerts saha local offices hoyagannawa.",
+        ag3Title: "Authority Routing Tool Agent",
+        ag3Desc: "Gemini Function Calling walin DDMCU, NBRO, Police saha DS office ekata alert eka route karanawa.",
+        ag4Title: "4-Language Field & GN Advisor",
+        ag4Desc: "Sinhala, Singlish, Tamil saha English walin farmerlata saha niladharinta live help denawa.",
+        sec1Title: "1. Lankawe Ona Gamak Search Karanna, GPS Ganna, Nathnam Map Eka Click Karanna",
+        sec1Desc: "Districts 25 saha Divisional Secretariats 331 purama wada karanawa",
+        searchBtn: "Place Hoyanna",
+        gpsBtn: "Mage GPS Ganna",
+        kpiRain: "Peya 72 Mulu Wassa",
+        kpiSoil: "Pase Wathura Pramanaya",
+        kpiRiver: "Ganga Jala Mattama",
+        kpiGust: "Upari Sulang Wegaya (48h)",
+        mapTitle: "All-Island Live Jurisdiction Map Eka",
+        mapHint: "Lankawe ona thanak click karanna",
+        chartTitle: "Peya 72 Wassa Saha Soil Saturation Graph Eka",
+        chartDesc: "Kanda naayayame saha ganwathura awadanama kalinma balaganna",
+        sec2Title: "2. Field Photo Ekak Saha Wistharayak Danna",
+        sec2Desc: "Photo ekak upload karala English, Sinhala, Singlish ho Tamil walin liyanna",
+        uploadTitle: "Field photo ekak upload karanna click karanna",
+        uploadSub: "Sentinel Vision Agent eken soil & river data ekka check karanawa",
+        noteLabel: "Oyage Observation Eka",
+        runBtn: "AI Agents Active Karala Local Authorities Connect Karanna",
+        sec3Title: "3. Local Authority Routing & Public Advisory Eka",
+        sec3Desc: "Adala pradeshaye offices hoyagena hadapu live dispatch report eka",
+        emptyTitle: "All-Island AI Agent network eka ready.",
+        emptySub: "Ona gamak search karala ho map eka click karala uda button eka obanna.",
+        voiceBtn: "Voice Alert Ahanna",
+        chatTitle: "4. Interactive Community & Grama Niladhari AI Co-Pilot",
+        chatDesc: "Singlish, Sinhala, Tamil ho English walin ona prashnayak ahanna",
+        chatWelcome: "Ayubowan! Lankawe ona gamak select karala local authorities, naayayame awadanama ho waga upades ahanna.",
+        sendBtn: "Ahanna"
+      },
+      ta: {
+        netBadge: "25 மாவட்டங்கள் முழுமைக்குமான AI வலையமைப்பு",
+        subtitle: "இலங்கையின் எந்தவொரு கிராமத்தையும் DMC, NBRO மற்றும் உள்ளூர் அதிகாரிகளுடன் இணைக்கும் Google AI தளம்",
+        langLabel: "மொழி:",
+        saveKeyBtn: "சேமி",
+        meshTitle: "Google AI முகவர் வலையமைப்பு கட்டமைப்பு",
+        meshDesc: "எந்தவொரு இடத்தினதும் பிரதேச செயலகம், மாவட்ட DDMCU மற்றும் NBRO பிரிவுகளை இணைக்கும் நேரடி அமைப்பு",
+        ag1Title: "அகில இலங்கை புவி மற்றும் நீரியல் முகவர்",
+        ag1Desc: "எந்த ஊரையும் கண்டறிந்து 72 மணிநேர மழை, மண் ஈரப்பதம் மற்றும் நதி நீரை அளவிடுகிறது.",
+        ag2Title: "Met / DMC / NBRO சரிபார்ப்பாளர்",
+        ag2Desc: "Google Search மூலம் மாவட்ட எச்சரிக்கைகள் மற்றும் உள்ளூர் அலுவலகங்களை கண்டறிகிறது.",
+        ag3Title: "அதிகாரிகள் தொடர்பு முகவர்",
+        ag3Desc: "Gemini Function Calling மூலம் DDMCU, NBRO மற்றும் காவல்துறைக்கு தகவல் அனுப்புகிறது.",
+        ag4Title: "4-மொழி ஆலோசனை முகவர்",
+        ag4Desc: "தமிழ், சிங்களம், Singlish மற்றும் ஆங்கிலத்தில் நேரடி வழிகாட்டல் வழங்குகிறது.",
+        sec1Title: "1. இலங்கையின் எந்த ஊரையும் தேடுங்கள், GPS பயன்படுத்துங்கள் அல்லது வரைபடத்தை அழுத்துங்கள்",
+        sec1Desc: "25 மாவட்டங்கள் மற்றும் 331 பிரதேச செயலக பிரிவுகள் முழுவதும் செயல்படுகிறது",
+        searchBtn: "தேடு",
+        gpsBtn: "எனது GPS",
+        kpiRain: "72 மணிநேர மொத்த மழை",
+        kpiSoil: "மண் ஈரப்பதம் (0-28 cm)",
+        kpiRiver: "நதி நீர் வெளியேற்றம்",
+        kpiGust: "அதிகபட்ச காற்று வேகம் (48h)",
+        mapTitle: "அகில இலங்கை நேரடி வரைபடம்",
+        mapHint: "இலங்கையில் எங்கும் அழுத்தவும்",
+        chartTitle: "72-மணிநேர மழை மற்றும் மண் ஈரப்பத வரைபடம்",
+        chartDesc: "மண்சரிவு மற்றும் வெள்ள அபாயத்தை முன்கூட்டியே கண்டறிதல்",
+        sec2Title: "2. களப் புகைப்படம் மற்றும் தகவலை உள்ளிடவும்",
+        sec2Desc: "புகைப்படத்தை இணைத்து உங்கள் மொழியில் விவரத்தை எழுதவும்",
+        uploadTitle: "களப் புகைப்படத்தை இணைக்க அழுத்தவும்",
+        uploadSub: "மண் ஈரப்பதத் தரவுடன் AI மூலம் ஆய்வு செய்யப்படும்",
+        noteLabel: "உங்கள் கள அவதானிப்பு",
+        runBtn: "AI முகவர்களை இயக்கி உள்ளூர் அதிகாரிகளை இணைக்கவும்",
+        sec3Title: "3. உள்ளூர் அதிகாரிகள் தொடர்பு மற்றும் பொதுமக்கள் எச்சரிக்கை",
+        sec3Desc: "அப்பகுதி அலுவலகங்களை கண்டறிந்து உருவாக்கப்பட்ட நேரடி அறிக்கை",
+        emptyTitle: "அகில இலங்கை AI வலையமைப்பு தயாராக உள்ளது.",
+        emptySub: "எந்த ஊரையும் தேடி அல்லது வரைபடத்தை அழுத்தி மேலுள்ள பொத்தானை அழுத்தவும்.",
+        voiceBtn: "குரல் எச்சரிக்கையைக் கேளுங்கள்",
+        chatTitle: "4. நேரடி சமூக மற்றும் கிராம அலுவலர் AI உதவியாளர்",
+        chatDesc: "தமிழ், சிங்களம், Singlish அல்லது ஆங்கிலத்தில் கேள்விகளைக் கேளுங்கள்",
+        chatWelcome: "வணக்கம்! எந்தவொரு கிராமத்தையும் தேர்ந்தெடுத்து உள்ளூர் அதிகாரிகள் அல்லது விவசாய ஆலோசனைகளைக் கேளுங்கள்.",
+        sendBtn: "கேளுங்கள்"
+      }
+    };
+
+    // --- Complete 25-District Sri Lanka DDMCU & Hazard Profile Registry ---
+    const ALL_25_DISTRICTS = [
+      { district: "Colombo", province: "Western", lat: 6.9271, lon: 79.8612, ddmcu: "011-2369139", email: "colombo@dmc.gov.lk", nbro: true, profile: "Kelani Lower Basin Flood & Urban Drainage Zone" },
+      { district: "Gampaha", province: "Western", lat: 7.0840, lon: 80.0098, ddmcu: "033-2234671", email: "gampaha@dmc.gov.lk", nbro: true, profile: "Attanagalu & Kelani Floodplain Zone" },
+      { district: "Kalutara", province: "Western", lat: 6.5854, lon: 79.9607, ddmcu: "034-2222912", email: "kalutara@dmc.gov.lk", nbro: true, profile: "Kalu Ganga Flood & NBRO Landslide Zone" },
+      { district: "Kandy", province: "Central", lat: 7.2906, lon: 80.6337, ddmcu: "081-2202697", email: "kandy@dmc.gov.lk", nbro: true, profile: "NBRO Central Hill Landslide & Mahaweli Upper Zone" },
+      { district: "Matale", province: "Central", lat: 7.4675, lon: 80.6234, ddmcu: "066-2222296", email: "matale@dmc.gov.lk", nbro: true, profile: "Knuckles Escarpment Landslide & Inter-Monsoon Zone" },
+      { district: "Nuwara Eliya", province: "Central", lat: 6.9497, lon: 80.7891, ddmcu: "052-2223448", email: "nuwaraeliya@dmc.gov.lk", nbro: true, profile: "High-Elevation NBRO Slope & Tea Microclimate Zone" },
+      { district: "Galle", province: "Southern", lat: 6.0535, lon: 80.2210, ddmcu: "091-2227315", email: "galle@dmc.gov.lk", nbro: true, profile: "Gin Ganga Flood & NBRO Wet-Zone Slope Watch" },
+      { district: "Matara", province: "Southern", lat: 5.9549, lon: 80.5550, ddmcu: "041-2222233", email: "matara@dmc.gov.lk", nbro: true, profile: "Nilwala Ganga Flood & Deniyaya Slope Zone" },
+      { district: "Hambantota", province: "Southern", lat: 6.1246, lon: 81.1185, ddmcu: "047-2258056", email: "hambantota@dmc.gov.lk", nbro: true, profile: "Walawe Basin, Coastal Gust & Dry-Zone Drought Watch" },
+      { district: "Jaffna", province: "Northern", lat: 9.6615, lon: 80.0255, ddmcu: "021-2221676", email: "jaffna@dmc.gov.lk", nbro: false, profile: "Northern Peninsula Cyclone Surge & Northeast Monsoon Zone" },
+      { district: "Kilinochchi", province: "Northern", lat: 9.3803, lon: 80.3770, ddmcu: "021-2285330", email: "kilinochchi@dmc.gov.lk", nbro: false, profile: "Iranamadu Tank & Northern Paddy Floodplain" },
+      { district: "Mannar", province: "Northern", lat: 8.9810, lon: 79.9044, ddmcu: "023-2222137", email: "mannar@dmc.gov.lk", nbro: false, profile: "Malwathu Oya Lower Basin & Coastal Wind Zone" },
+      { district: "Vavuniya", province: "Northern", lat: 8.7542, lon: 80.4982, ddmcu: "024-2225553", email: "vavuniya@dmc.gov.lk", nbro: false, profile: "Northern Dry-Zone Tank Cascade & Paddy Belt" },
+      { district: "Mullaitivu", province: "Northern", lat: 9.2671, lon: 80.8142, ddmcu: "024-2290054", email: "mullaitivu@dmc.gov.lk", nbro: false, profile: "Northeast Cyclone Landfall & Lagoon Flood Zone" },
+      { district: "Batticaloa", province: "Eastern", lat: 7.7310, lon: 81.6747, ddmcu: "065-2227701", email: "batticaloa@dmc.gov.lk", nbro: false, profile: "Eastern Lagoon Flash-Flood & Northeast Monsoon Belt" },
+      { district: "Ampara", province: "Eastern", lat: 7.2975, lon: 81.6820, ddmcu: "063-2222218", email: "ampara@dmc.gov.lk", nbro: false, profile: "Gal Oya Basin & Eastern Major Paddy Granary" },
+      { district: "Trincomalee", province: "Eastern", lat: 8.5874, lon: 81.2152, ddmcu: "026-2222411", email: "trincomalee@dmc.gov.lk", nbro: false, profile: "Mahaweli Estuary Flood & Northeast Bay Gust Zone" },
+      { district: "Kurunegala", province: "North Western", lat: 7.4863, lon: 80.3647, ddmcu: "037-2221709", email: "kurunegala@dmc.gov.lk", nbro: true, profile: "Deduru Oya Basin & Intermediate Coconut/Paddy Zone" },
+      { district: "Puttalam", province: "North Western", lat: 8.0408, lon: 79.8394, ddmcu: "032-2265756", email: "puttalam@dmc.gov.lk", nbro: false, profile: "Kala Oya / Mee Oya Flood & Coastal Wind Zone" },
+      { district: "Anuradhapura", province: "North Central", lat: 8.3114, lon: 80.4037, ddmcu: "025-2225333", email: "anuradhapura@dmc.gov.lk", nbro: false, profile: "Malwathu Oya & Rajarata Tank Cascade Paddy Zone" },
+      { district: "Polonnaruwa", province: "North Central", lat: 7.9403, lon: 81.0188, ddmcu: "027-2222343", email: "polonnaruwa@dmc.gov.lk", nbro: false, profile: "Mahaweli / Parakrama Samudra Irrigated Paddy Zone" },
+      { district: "Badulla", province: "Uva", lat: 6.9934, lon: 81.0550, ddmcu: "055-2224751", email: "badulla@dmc.gov.lk", nbro: true, profile: "NBRO Uva Escarpment Landslide & Uma Oya Zone" },
+      { district: "Monaragala", province: "Uva", lat: 6.8728, lon: 81.3507, ddmcu: "055-2276867", email: "monaragala@dmc.gov.lk", nbro: true, profile: "Menik / Kumbukkan Oya & Uva Foothill Slope Zone" },
+      { district: "Ratnapura", province: "Sabaragamuwa", lat: 6.6828, lon: 80.3992, ddmcu: "045-2225522", email: "ratnapura@dmc.gov.lk", nbro: true, profile: "NBRO High Landslide Watch & Kalu/Walawe Basin" },
+      { district: "Kegalle", province: "Sabaragamuwa", lat: 7.2513, lon: 80.3464, ddmcu: "035-2222843", email: "kegalle@dmc.gov.lk", nbro: true, profile: "NBRO Escarpment Landslide & Kelani Tributary Zone" }
+    ];
+
+    let state = {
+      lat: 6.6500,
+      lon: 80.7000,
+      locality: "Balangoda",
+      dsDivision: "Balangoda DS Division",
+      districtInfo: ALL_25_DISTRICTS.find(d => d.district === "Ratnapura"),
+      telemetry: null,
+      imageBase64: null,
+      imageMime: null,
+      advisories: { en: "", si: "", singlish: "", ta: "" },
+      globalLang: "en",
+      advisoryTab: "en",
+      lastSitrep: ""
+    };
+
+    let map, marker, hydroChart;
+
+    // --- Initialization ---
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedKey = localStorage.getItem("lankashield_gemini_key");
+      if (savedKey) {
+        document.getElementById("gemini-api-key").value = savedKey;
+        document.getElementById("key-status").textContent = "Key loaded";
+        document.getElementById("key-status").className = "text-[11px] font-semibold text-emerald-600";
+      }
+
+      const savedLang = localStorage.getItem("lankashield_lang") || "en";
+      initMap();
+      initChart();
+      setGlobalLanguage(savedLang);
+      selectAnyCoordinate(6.6500, 80.7000, "Balangoda");
+    });
+
+    function saveApiKey() {
+      const val = document.getElementById("gemini-api-key").value.trim();
+      if (!val) return;
+      localStorage.setItem("lankashield_gemini_key", val);
+      const status = document.getElementById("key-status");
+      status.textContent = "Saved locally";
+      status.className = "text-[11px] font-semibold text-emerald-600";
+    }
+
+    // --- Global 4-Language Switcher ---
+    function setGlobalLanguage(lang) {
+      state.globalLang = lang;
+      localStorage.setItem("lankashield_lang", lang);
+
+      ["en", "si", "singlish", "ta"].forEach(code => {
+        const btn = document.getElementById(`glang-${code}`);
+        if (code === lang) {
+          btn.className = "px-2.5 py-1 text-xs font-semibold rounded-lg bg-sky-600 text-white cursor-pointer transition";
+        } else {
+          btn.className = "px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-700 hover:bg-white cursor-pointer transition";
+        }
+      });
+
+      const dict = I18N[lang] || I18N.en;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      if (state.advisories[lang]) {
+        setAdvisoryTab(lang);
+      }
+    }
+
+    function matchDistrictFromName(rawDistrictStr, lat, lon) {
+      if (rawDistrictStr) {
+        const clean = rawDistrictStr.toLowerCase().replace("district", "").trim();
+        const exact = ALL_25_DISTRICTS.find(d => clean.includes(d.district.toLowerCase()));
+        if (exact) return exact;
+      }
+      // Fallback to nearest district centroid among all 25 districts
+      let best = ALL_25_DISTRICTS[0];
+      let bestDist = Infinity;
+      for (const d of ALL_25_DISTRICTS) {
+        const dist = Math.hypot(d.lat - lat, d.lon - lon);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = d;
+        }
+      }
+      return best;
+    }
+
+    function initMap() {
+      map = L.map("sl-map").setView([7.85, 80.70], 7);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", {
+        attribution: "Tiles &copy; Esri"
+      }).addTo(map);
+      setTimeout(() => map.invalidateSize(), 250);
+
+      marker = L.marker([state.lat, state.lon]).addTo(map);
+
+      // Subtle district center markers across all 25 districts
+      ALL_25_DISTRICTS.forEach(d => {
+        L.circleMarker([d.lat, d.lon], {
+          radius: 4,
+          color: "#0284c7",
+          fillColor: "#10b981",
+          fillOpacity: 0.75
+        }).addTo(map).bindTooltip(`${d.district} District | DDMCU ${d.ddmcu}`);
+      });
+
+      map.on("click", (e) => {
+        const lat = Number(e.latlng.lat.toFixed(4));
+        const lon = Number(e.latlng.lng.toFixed(4));
+        selectAnyCoordinate(lat, lon, null);
+      });
+    }
+
+    function initChart() {
+      const ctx = document.getElementById("hydro-chart").getContext("2d");
+      hydroChart = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: [],
+          datasets: [
+            {
+              label: "Hourly Rainfall (mm)",
+              data: [],
+              backgroundColor: "rgba(2, 132, 199, 0.55)",
+              borderRadius: 3,
+              yAxisID: "y"
+            },
+            {
+              type: "line",
+              label: "Root Soil Moisture (%)",
+              data: [],
+              borderColor: "#10b981",
+              backgroundColor: "rgba(16, 185, 129, 0.15)",
+              borderWidth: 2,
+              pointRadius: 0,
+              tension: 0.3,
+              yAxisID: "y1"
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          scales: {
+            x: { ticks: { maxTicksLimit: 8, font: { size: 10 } } },
+            y: { type: "linear", position: "left", beginAtZero: true },
+            y1: { type: "linear", position: "right", min: 0, max: 60, grid: { drawOnChartArea: false } }
+          }
+        }
+      });
+    }
+
+    function setAgentBadge(num, statusText, colorClass) {
+      const el = document.getElementById(`agent-status-${num}`);
+      el.textContent = statusText;
+      el.className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${colorClass}`;
+    }
+
+    // --- Search Any Village / Town / DS Division in Sri Lanka ---
+    async function searchSriLankaPlace() {
+      const query = document.getElementById("place-search-input").value.trim();
+      if (!query) return;
+
+      const btn = document.getElementById("place-search-btn");
+      btn.textContent = "...";
+      try {
+        const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&countrycodes=lk&format=jsonv2&addressdetails=1&limit=5`;
+        const res = await fetch(url);
+        const places = await res.json();
+
+        const bar = document.getElementById("search-results-bar");
+        if (!places || places.length === 0) {
+          bar.innerHTML = `<span class="text-xs text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">No exact match found for "${query}". Try clicking directly on the map.</span>`;
+          bar.classList.remove("hidden");
+          return;
+        }
+
+        // Select top match automatically and display alternate chips
+        const top = places[0];
+        selectAnyCoordinate(Number(top.lat), Number(top.lon), top.name || query);
+
+        if (places.length > 1) {
+          bar.innerHTML = places.map(p => `
+            <button
+              onclick="selectAnyCoordinate(${Number(p.lat)}, ${Number(p.lon)}, '${(p.name || query).replace(/'/g, "")}')"
+              class="text-[11px] px-2.5 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 cursor-pointer"
+            >
+              ${p.display_name.split(",").slice(0, 3).join(",")}
+            </button>
+          `).join("");
+          bar.classList.remove("hidden");
+        } else {
+          bar.classList.add("hidden");
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        btn.textContent = I18N[state.globalLang]?.searchBtn || "Find Place";
+      }
+    }
+
+    function useMyLiveGPS() {
+      if (!("geolocation" in navigator)) {
+        alert("Geolocation is not supported by this browser.");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          selectAnyCoordinate(Number(pos.coords.latitude.toFixed(4)), Number(pos.coords.longitude.toFixed(4)), null);
+        },
+        (err) => {
+          alert("Unable to access GPS location: " + err.message);
+        }
+      );
+    }
+
+    // --- All-Island Reverse Geocoding + Live Telemetry Sync ---
+    async function selectAnyCoordinate(lat, lon, explicitLabel) {
+      state.lat = lat;
+      state.lon = lon;
+
+      marker.setLatLng([lat, lon]);
+      map.setView([lat, lon], Math.max(map.getZoom(), 10));
+      document.getElementById("resolved-coords").textContent = `${lat.toFixed(4)}°N, ${lon.toFixed(4)}°E`;
+      document.getElementById("telemetry-status").textContent = "Resolving Area & Telemetry...";
+      setAgentBadge(1, "SYNCING", "bg-amber-100 text-amber-800");
+
+      try {
+        const revUrl = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=14&addressdetails=1`;
+        const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,wind_gusts_10m&hourly=precipitation,soil_moisture_0_to_7cm,soil_moisture_7_to_28cm,wind_gusts_10m&past_days=3&forecast_days=2&timezone=Asia%2FColombo`;
+        const floodUrl = `https://flood-api.open-meteo.com/v1/flood?latitude=${lat}&longitude=${lon}&daily=river_discharge,river_discharge_mean&past_days=3&forecast_days=2`;
+
+        const [revRes, wRes, fRes] = await Promise.all([
+          fetch(revUrl).catch(() => null),
+          fetch(weatherUrl),
+          fetch(floodUrl)
+        ]);
+
+        // 1. Parse Reverse Geocode (Area, DS Division, District)
+        let locality = explicitLabel || "Selected Location";
+        let dsDivision = "Local DS Division";
+        let rawDistrict = "";
+
+        if (revRes && revRes.ok) {
+          const revData = await revRes.json();
+          const addr = revData.address || {};
+          locality = explicitLabel || addr.village || addr.town || addr.suburb || addr.city || addr.hamlet || revData.name || "Sri Lanka Locality";
+          dsDivision = addr.county || addr.municipality || addr.state_district || `${locality} DS Division`;
+          rawDistrict = addr.state_district || addr.county || addr.state || "";
+        }
+
+        const matchedDistrict = matchDistrictFromName(rawDistrict, lat, lon);
+        state.locality = locality;
+        state.dsDivision = dsDivision;
+        state.districtInfo = matchedDistrict;
+
+        document.getElementById("resolved-locality").textContent = `${locality} (${dsDivision})`;
+        document.getElementById("resolved-district").textContent = `${matchedDistrict.district} District (${matchedDistrict.province} Province)`;
+        document.getElementById("resolved-hazard-profile").textContent = matchedDistrict.profile;
+        document.getElementById("resolved-ddmcu").textContent = `DDMCU ${matchedDistrict.district}: ${matchedDistrict.ddmcu}`;
+        document.getElementById("resolved-agencies").textContent = matchedDistrict.nbro
+          ? `EOC: 117 | NBRO Landslide: 011-2588946 | Crop: 1918`
+          : `EOC: 117 | Irrigation / Flood Control | Crop: 1918`;
+
+        // 2. Parse Open-Meteo Telemetry
+        const weather = await wRes.json();
+        const flood = await fRes.json();
+
+        const past72Rain = weather.hourly.precipitation.slice(0, 72).reduce((a, b) => a + (b || 0), 0);
+        const nowIdx = 72;
+        const smTop = weather.hourly.soil_moisture_0_to_7cm[nowIdx] ?? 0.25;
+        const smRoot = weather.hourly.soil_moisture_7_to_28cm[nowIdx] ?? 0.28;
+        const avgSoilPct = ((smTop + smRoot) / 2) * 100;
+
+        const next48Gusts = weather.hourly.wind_gusts_10m.slice(72, 120).map(v => v || 0);
+        const maxGust48 = Math.max(...next48Gusts, 0);
+
+        const discharges = (flood.daily?.river_discharge || []).filter(v => v !== null);
+        const means = (flood.daily?.river_discharge_mean || []).filter(v => v !== null);
+        const currentDischarge = discharges.length ? discharges[Math.min(3, discharges.length - 1)] : null;
+        const meanDischarge = means.length ? means[Math.min(3, means.length - 1)] : null;
+
+        state.telemetry = {
+          past72RainMm: Number(past72Rain.toFixed(1)),
+          soilMoisturePct: Number(avgSoilPct.toFixed(1)),
+          maxGust48Kmh: Number(maxGust48.toFixed(1)),
+          currentTempC: weather.current?.temperature_2m ?? 28,
+          currentHumidityPct: weather.current?.relative_humidity_2m ?? 80,
+          riverDischargeM3s: currentDischarge !== null ? Number(currentDischarge.toFixed(1)) : null,
+          riverMeanM3s: meanDischarge !== null ? Number(meanDischarge.toFixed(1)) : null
+        };
+
+        document.getElementById("kpi-rain72").textContent = `${state.telemetry.past72RainMm} mm`;
+        document.getElementById("kpi-rain-sub").textContent =
+          state.telemetry.past72RainMm >= 100 ? "High NBRO saturation watch" :
+          state.telemetry.past72RainMm >= 50 ? "Elevated slope moisture" : "Within normal 72h band";
+
+        document.getElementById("kpi-soil").textContent = `${state.telemetry.soilMoisturePct}%`;
+        document.getElementById("kpi-soil-sub").textContent =
+          state.telemetry.soilMoisturePct >= 40 ? "Near field saturation" : "Moderate root moisture";
+
+        if (state.telemetry.riverDischargeM3s !== null) {
+          const ratio = state.telemetry.riverMeanM3s > 0
+            ? (state.telemetry.riverDischargeM3s / state.telemetry.riverMeanM3s).toFixed(2)
+            : "1.00";
+          document.getElementById("kpi-river").textContent = `${state.telemetry.riverDischargeM3s} m³/s`;
+          document.getElementById("kpi-river-sub").textContent = `${ratio}x historical basin mean`;
+        } else {
+          document.getElementById("kpi-river").textContent = "Headwater";
+          document.getElementById("kpi-river-sub").textContent = "Upland / coastal node";
+        }
+
+        document.getElementById("kpi-gust").textContent = `${state.telemetry.maxGust48Kmh} km/h`;
+        document.getElementById("kpi-gust-sub").textContent =
+          state.telemetry.maxGust48Kmh >= 45 ? "Severe crop lodging risk" :
+          state.telemetry.maxGust48Kmh >= 25 ? "Avoid pesticide spraying" : "Safe field wind window";
+
+        const labels = weather.hourly.time.slice(0, 72).map(t => t.slice(5, 13).replace("T", " ") + "h");
+        const rainSeries = weather.hourly.precipitation.slice(0, 72).map(v => v || 0);
+        const soilSeries = weather.hourly.soil_moisture_7_to_28cm.slice(0, 72).map(v => Number(((v || 0) * 100).toFixed(1)));
+
+        hydroChart.data.labels = labels;
+        hydroChart.data.datasets[0].data = rainSeries;
+        hydroChart.data.datasets[1].data = soilSeries;
+        hydroChart.update();
+
+        document.getElementById("telemetry-status").textContent = "Live Synced";
+        setAgentBadge(1, "ACTIVE", "bg-emerald-100 text-emerald-800");
+      } catch (err) {
+        console.error(err);
+        document.getElementById("telemetry-status").textContent = "Sync error";
+        setAgentBadge(1, "ERROR", "bg-red-100 text-red-700");
+      }
+    }
+
+    function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        state.imageMime = file.type || "image/jpeg";
+        state.imageBase64 = dataUrl.split(",")[1];
+        const imgEl = document.getElementById("image-preview");
+        imgEl.src = dataUrl;
+        imgEl.classList.remove("hidden");
+        document.getElementById("image-preview-container").classList.add("hidden");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // --- Chained Multi-Agent Execution for Any Location in Sri Lanka ---
+    async function runAgenticPipeline() {
+      const apiKey = document.getElementById("gemini-api-key").value.trim();
+      if (!apiKey) {
+        alert("Please enter your Google AI Studio Gemini API key in the top bar first.");
+        return;
+      }
+      saveApiKey();
+
+      const notes = document.getElementById("field-notes").value.trim();
+      const btn = document.getElementById("analyze-btn");
+      btn.disabled = true;
+      btn.classList.add("opacity-60");
+
+      document.getElementById("ai-empty").classList.add("hidden");
+      document.getElementById("ai-results").classList.add("hidden");
+      document.getElementById("ai-loading").classList.remove("hidden");
+
+      const ticketId = `LS-${state.districtInfo.district.slice(0, 3).toUpperCase()}-${Math.floor(1000 + Math.random() * 9000)}`;
+      document.getElementById("incident-id-badge").textContent = `Active Ticket: ${ticketId}`;
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      try {
+        // STAGE 1: Agent 02 (Search Grounding + Local Office Discovery + Multimodal Assessment)
+        setAgentBadge(2, "SEARCHING", "bg-amber-100 text-amber-800");
+        document.getElementById("loading-step-text").textContent = `Agent 02: Verifying live warnings & local authorities for ${state.locality}, ${state.districtInfo.district}...`;
+
+        const stage1Prompt = `You are Agent 02 (All-Island Hydro-Vision & Bulletin Grounding Agent) in Sri Lanka's LankaShield AI network.
+Search the web for:
+1) Current Sri Lanka Department of Meteorology weather warnings, NBRO landslide alerts, or DMC flood notices affecting ${state.locality} / ${state.districtInfo.district} District today.
+2) The exact local response offices serving ${state.locality} (${state.dsDivision}, ${state.districtInfo.district} District), such as the nearest Divisional Secretariat, Sri Lanka Police Station, Base/District Hospital, or Agrarian Service Centre.
+
+Location: ${state.locality} (${state.dsDivision}, ${state.districtInfo.district} District, ${state.districtInfo.province} Province)
+Coordinates: ${state.lat}, ${state.lon}
+Live Telemetry: ${JSON.stringify(state.telemetry || {})}
+Citizen / Officer Observation: ${notes || "Routine monitoring check"}
+
+Respond strictly using these exact tags:
+[RISK_LEVEL]LOW, MODERATE, HIGH, or CRITICAL[/RISK_LEVEL]
+[LIVE_BULLETINS]2-3 concise sentences summarizing current Sri Lanka Met / DMC / NBRO bulletins for ${state.districtInfo.district} District.[/LIVE_BULLETINS]
+[VISUAL_FINDINGS]2-3 concise sentences synthesizing the 72h rainfall, root soil moisture, river discharge, wind gusts, and any visual indicators in the uploaded photo.[/VISUAL_FINDINGS]
+[LOCAL_RESPONDER_OFFICES]One concise line naming the specific Divisional Secretariat, nearest Police Station, Hospital, and Agrarian/Irrigation office serving ${state.locality}.[/LOCAL_RESPONDER_OFFICES]`;
+
+        const stage1Parts = [{ text: stage1Prompt }];
+        if (state.imageBase64 && state.imageMime) {
+          stage1Parts.push({ inline_data: { mime_type: state.imageMime, data: state.imageBase64 } });
+        }
+
+        let res1 = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: stage1Parts }],
+            tools: [{ google_search: {} }],
+            generationConfig: { temperature: 0.2, maxOutputTokens: 1300 }
+          })
+        });
+
+        if (!res1.ok) {
+          res1 = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ role: "user", parts: stage1Parts }],
+              generationConfig: { temperature: 0.2, maxOutputTokens: 1300 }
+            })
+          });
+        }
+
+        const data1 = await res1.json();
+        if (!res1.ok) throw new Error(data1.error?.message || "Agent 02 API failure");
+
+        const cand1 = data1.candidates?.[0];
+        const rawText1 = cand1?.content?.parts?.map(p => p.text || "").join("\n") || "";
+        const chunks = cand1?.groundingMetadata?.groundingChunks || [];
+        setAgentBadge(2, "VERIFIED", "bg-emerald-100 text-emerald-800");
+
+        // STAGE 2: Agent 03 (Native Gemini Function Calling Authority Router + 4-Language Advisory)
+        setAgentBadge(3, "ROUTING", "bg-amber-100 text-amber-800");
+        document.getElementById("loading-step-text").textContent = `Agent 03: Routing function-call dispatches to ${state.districtInfo.district} DDMCU & local authorities...`;
+
+        const authorityTools = [{
+          function_declarations: [
+            {
+              name: "route_district_ddmcu_and_dmc_dispatch",
+              description: "Routes a verified hazard SitRep to Sri Lanka Disaster Management Centre (117) and the exact District Disaster Management Coordinating Unit (DDMCU).",
+              parameters: {
+                type: "OBJECT",
+                properties: {
+                  district: { type: "STRING" },
+                  ds_division: { type: "STRING" },
+                  locality: { type: "STRING" },
+                  severity: { type: "STRING", enum: ["LOW", "MODERATE", "HIGH", "CRITICAL"] },
+                  sitrep_summary: { type: "STRING" }
+                },
+                required: ["district", "ds_division", "locality", "severity", "sitrep_summary"]
+              }
+            },
+            {
+              name: "route_nbro_landslide_unit_alert",
+              description: "Routes slope stability and antecedent rainfall alerts to the National Building Research Organisation (NBRO - 0112588946).",
+              parameters: {
+                type: "OBJECT",
+                properties: {
+                  district: { type: "STRING" },
+                  locality: { type: "STRING" },
+                  soil_saturation_pct: { type: "NUMBER" },
+                  warning_level: { type: "STRING", enum: ["WATCH", "ALERT", "EVACUATE"] }
+                },
+                required: ["district", "locality", "soil_saturation_pct", "warning_level"]
+              }
+            },
+            {
+              name: "route_agrarian_and_irrigation_notice",
+              description: "Routes crop wind-drift, spraying windows, or irrigation canal advisories to the Agrarian Service Centre / AAIB (1918).",
+              parameters: {
+                type: "OBJECT",
+                properties: {
+                  district: { type: "STRING" },
+                  locality: { type: "STRING" },
+                  wind_gust_kmh: { type: "NUMBER" },
+                  farmer_guidance: { type: "STRING" }
+                },
+                required: ["district", "locality", "wind_gust_kmh", "farmer_guidance"]
+              }
+            }
+          ]
+        }];
+
+        const stage2Prompt = `You are Agent 03 (Sri Lanka Authority Dispatch & Multilingual Advisory Agent).
+Based on Agent 02's assessment for ${state.locality} (${state.dsDivision}, ${state.districtInfo.district} District), invoke the appropriate authority routing tool(s) AND output the 4-language public advisory.
+
+Ticket ID: ${ticketId}
+DDMCU Contact: ${state.districtInfo.ddmcu} (${state.districtInfo.email})
+Telemetry: ${JSON.stringify(state.telemetry || {})}
+Agent 02 Intelligence:
+${rawText1}
+
+After calling the relevant tool(s), include these 4 exact tags:
+[ADVISORY_EN]2-sentence clear action advisory in English naming ${state.locality} and ${state.districtInfo.district} authorities.[/ADVISORY_EN]
+[ADVISORY_SI]2-sentence clear action advisory in natural Sinhala Unicode script.[/ADVISORY_SI]
+[ADVISORY_SINGLISH]2-sentence clear action advisory in natural conversational Singlish (romanized Sinhala used in Sri Lanka).[/ADVISORY_SINGLISH]
+[ADVISORY_TA]2-sentence clear action advisory in natural Tamil Unicode script.[/ADVISORY_TA]`;
+
+        const res2 = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: stage2Prompt }] }],
+            tools: authorityTools,
+            generationConfig: { temperature: 0.2, maxOutputTokens: 1400 }
+          })
+        });
+
+        const data2 = await res2.json();
+        if (!res2.ok) throw new Error(data2.error?.message || "Agent 03 API failure");
+
+        const parts2 = data2.candidates?.[0]?.content?.parts || [];
+        const functionCalls = parts2.filter(p => p.functionCall).map(p => p.functionCall);
+        let rawText2 = parts2.filter(p => p.text).map(p => p.text).join("\n");
+
+        if (!rawText2.includes("[ADVISORY_EN]")) {
+          const followUpParts = [
+            { text: stage2Prompt },
+            ...functionCalls.map(fc => ({ functionCall: fc })),
+            ...functionCalls.map(fc => ({
+              functionResponse: {
+                name: fc.name,
+                response: { status: "ROUTED_TO_AUTHORITY", ticket: ticketId, ddmcu: state.districtInfo.ddmcu }
+              }
+            }))
+          ];
+          const res3 = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ role: "user", parts: followUpParts }],
+              generationConfig: { temperature: 0.2, maxOutputTokens: 1000 }
+            })
+          });
+          const data3 = await res3.json();
+          rawText2 = data3.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n") || "";
+        }
+
+        setAgentBadge(3, "CONNECTED", "bg-emerald-100 text-emerald-800");
+        renderFullNetworkOutput(ticketId, rawText1, rawText2, functionCalls, chunks);
+      } catch (err) {
+        alert("Agent pipeline error: " + err.message);
+        setAgentBadge(2, "STANDBY", "bg-slate-200 text-slate-700");
+        setAgentBadge(3, "STANDBY", "bg-slate-200 text-slate-700");
+        document.getElementById("ai-empty").classList.remove("hidden");
+      } finally {
+        document.getElementById("ai-loading").classList.add("hidden");
+        btn.disabled = false;
+        btn.classList.remove("opacity-60");
+      }
+    }
+
+    function extractTag(text, tag, fallback = "") {
+      const regex = new RegExp(`\\[${tag}\\]([\\s\\S]*?)\\[\\/${tag}\\]`, "i");
+      const match = text.match(regex);
+      return match ? match[1].trim() : fallback;
+    }
+
+    function renderFullNetworkOutput(ticketId, rawText1, rawText2, functionCalls, groundingChunks) {
+      const risk = extractTag(rawText1, "RISK_LEVEL", "MODERATE").toUpperCase();
+      const bulletins = extractTag(rawText1, "LIVE_BULLETINS", rawText1.slice(0, 260));
+      const visual = extractTag(rawText1, "VISUAL_FINDINGS", "Telemetry fused with local slope and river basin metrics.");
+      const localOffices = extractTag(
+        rawText1,
+        "LOCAL_RESPONDER_OFFICES",
+        `Divisional Secretariat (${state.dsDivision}), Local Sri Lanka Police Station, District Hospital & Agrarian Service Centre.`
+      );
+
+      state.advisories = {
+        en: extractTag(rawText2, "ADVISORY_EN", bulletins),
+        si: extractTag(rawText2, "ADVISORY_SI", "කාලගුණික තත්ත්වය පිළිබඳව අවධානයෙන් සිටින්න."),
+        singlish: extractTag(rawText2, "ADVISORY_SINGLISH", "Wassa saha sulang wadi nisa parissamin inna, awadanam nam 117 ta katha karanna."),
+        ta: extractTag(rawText2, "ADVISORY_TA", "வானிலை மாற்றங்கள் குறித்து விழிப்புடன் இருங்கள்.")
+      };
+
+      const badge = document.getElementById("risk-badge");
+      badge.textContent = `RISK LEVEL: ${risk}`;
+      if (risk.includes("CRITICAL") || risk.includes("HIGH")) {
+        badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700 border border-red-200";
+      } else if (risk.includes("MODERATE")) {
+        badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200";
+      } else {
+        badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200";
+      }
+
+      document.getElementById("out-bulletins").textContent = bulletins;
+      document.getElementById("out-visual").textContent = visual;
+      document.getElementById("dispatch-ticket-id").textContent = `TICKET #${ticketId}`;
+      document.getElementById("discovered-local-offices").innerHTML =
+        `<span class="font-bold text-emerald-300">Local Responders Identified:</span> ${localOffices}`;
+
+      const targetsEl = document.getElementById("authority-targets");
+      const agencyChips = [
+        `<span class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-red-500/20 text-red-300 border border-red-500/30">DMC EOC: 117</span>`,
+        `<span class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30">DDMCU ${state.districtInfo.district}: ${state.districtInfo.ddmcu}</span>`
+      ];
+      if (state.districtInfo.nbro || functionCalls.some(fc => fc.name.includes("nbro"))) {
+        agencyChips.push(`<span class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">NBRO Unit: 011-2588946</span>`);
+      }
+      agencyChips.push(`<span class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Agrarian / AAIB: 1918</span>`);
+      targetsEl.innerHTML = agencyChips.join("");
+
+      const sitrep = `[LANKASHIELD AI DISPATCH | ${ticketId}]
+Area: ${state.locality} (${state.dsDivision})
+District: ${state.districtInfo.district} (${state.districtInfo.province} Province) | Coords: ${state.lat}, ${state.lon}
+Severity: ${risk} | 72h Rain: ${state.telemetry?.past72RainMm ?? "--"}mm | Soil Sat: ${state.telemetry?.soilMoisturePct ?? "--"}% | River: ${state.telemetry?.riverDischargeM3s ?? "N/A"} m³/s
+Local Offices: ${localOffices}
+Summary: ${state.advisories.en}`;
+      state.lastSitrep = sitrep;
+      document.getElementById("dispatch-sitrep").textContent = sitrep;
+      document.getElementById("raw-tool-calls").textContent = JSON.stringify(functionCalls, null, 2);
+
+      // Update Direct 1-Click Relay Links for that exact District
+      document.getElementById("btn-call-ddmcu").href = `tel:${state.districtInfo.ddmcu.replace(/[^0-9]/g, "")}`;
+      document.getElementById("btn-call-ddmcu").textContent = `Call DDMCU (${state.districtInfo.ddmcu})`;
+      document.getElementById("btn-email-ddmcu").href = `mailto:${state.districtInfo.email}?cc=eoc@dmc.gov.lk&subject=${encodeURIComponent(`LankaShield AI Alert [${risk}] - ${state.locality}, ${state.districtInfo.district}`)}&body=${encodeURIComponent(sitrep)}`;
+      document.getElementById("btn-sms-authority").href = `sms:?body=${encodeURIComponent(sitrep)}`;
+      document.getElementById("btn-wa-authority").href = `https://wa.me/?text=${encodeURIComponent(sitrep)}`;
+
+      setAdvisoryTab(state.globalLang);
+
+      // Grounding Sources
+      const groundingBox = document.getElementById("grounding-box");
+      const groundingLinks = document.getElementById("grounding-links");
+      const webSources = groundingChunks.filter(c => c.web?.uri);
+      if (webSources.length > 0) {
+        groundingLinks.innerHTML = webSources.slice(0, 5).map(c => `
+          <a href="${c.web.uri}" target="_blank" rel="noopener noreferrer"
+             class="text-[11px] px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 truncate max-w-xs">
+            ${c.web.title || c.web.uri}
+          </a>
+        `).join("");
+        groundingBox.classList.remove("hidden");
+      } else {
+        groundingBox.classList.add("hidden");
+      }
+
+      document.getElementById("ai-results").classList.remove("hidden");
+    }
+
+    function copyDispatchSitrep() {
+      if (!state.lastSitrep) return;
+      navigator.clipboard.writeText(state.lastSitrep);
+      const btn = document.getElementById("copy-sitrep-btn");
+      btn.textContent = "Copied!";
+      setTimeout(() => { btn.textContent = "Copy SitRep"; }, 1800);
+    }
+
+    function setAdvisoryTab(lang) {
+      state.advisoryTab = lang;
+      ["en", "si", "singlish", "ta"].forEach(code => {
+        const tab = document.getElementById(`tab-${code}`);
+        if (code === lang) {
+          tab.className = "px-2.5 py-1 text-xs font-semibold rounded-lg bg-sky-600 text-white cursor-pointer";
+        } else {
+          tab.className = "px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 cursor-pointer";
+        }
+      });
+      document.getElementById("out-localized-text").textContent = state.advisories[lang] || "";
+    }
+
+    function speakAdvisory() {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const text = state.advisories[state.advisoryTab] || state.advisories.en;
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = state.advisoryTab === "si" ? "si-LK" : state.advisoryTab === "ta" ? "ta-LK" : "en-US";
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // --- Agent 04: Interactive 2-Way Multilingual Co-Pilot Chat ---
+    function fillSampleQuestion(mode) {
+      const input = document.getElementById("chat-input");
+      if (mode === "singlish") {
+        setGlobalLanguage("singlish");
+        input.value = `${state.locality} pradeshayata wassa wadi nisa kanda naayayame awadanamak thiyenawada? Api dan mona office ekata da katha karanna one?`;
+      } else {
+        setGlobalLanguage("en");
+        input.value = `Based on the live wind gusts and soil saturation in ${state.locality}, is it safe for farmers to spray fertilizer today?`;
+      }
+      sendCopilotMessage();
+    }
+
+    async function sendCopilotMessage() {
+      const apiKey = document.getElementById("gemini-api-key").value.trim();
+      const input = document.getElementById("chat-input");
+      const question = input.value.trim();
+      if (!question) return;
+      if (!apiKey) {
+        alert("Please save your Google AI Studio API key in the top bar first.");
+        return;
+      }
+
+      input.value = "";
+      appendChatBubble("You", question, "bg-sky-600 text-white ml-12");
+      setAgentBadge(4, "THINKING", "bg-amber-100 text-amber-800");
+
+      const langInstruction = {
+        en: "Reply in clear, helpful English.",
+        si: "Reply in natural Sinhala Unicode script (සිංහල).",
+        singlish: "Reply in natural conversational Singlish (romanized Sinhala commonly typed by Sri Lankans, e.g., 'Ow, danata pase wathura pramanaya wadi nisa...').",
+        ta: "Reply in natural Tamil Unicode script (தமிழ்)."
+      }[state.globalLang] || "Reply in the same language as the user's message.";
+
+      const prompt = `You are Agent 04 (LankaShield All-Island Community & Grama Niladhari Co-Pilot) in Sri Lanka.
+Active Location: ${state.locality} (${state.dsDivision}, ${state.districtInfo.district} District, ${state.districtInfo.province} Province).
+Assigned Authorities: DDMCU ${state.districtInfo.district} (${state.districtInfo.ddmcu} / ${state.districtInfo.email}), National DMC EOC: 117, NBRO: 011-2588946, Agrarian AAIB: 1918.
+Live Telemetry: ${JSON.stringify(state.telemetry || {})}
+Language Rule: ${langInstruction}
+User Question: ${question}
+
+Give a practical, grounded 3-to-4 sentence answer referencing the exact local telemetry numbers, local offices, and Sri Lankan authority contacts for ${state.locality}.`;
+
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.3, maxOutputTokens: 600 }
+          })
+        });
+        const data = await res.json();
+        const reply = data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n") || "Unable to respond right now.";
+        appendChatBubble("Agent 04 | Co-Pilot", reply, "bg-white border border-sky-100 text-slate-800 mr-12");
+      } catch (err) {
+        appendChatBubble("System", "Connection error: " + err.message, "bg-red-50 text-red-700");
+      } finally {
+        setAgentBadge(4, "ONLINE", "bg-emerald-100 text-emerald-800");
+      }
+    }
+
+    function appendChatBubble(sender, text, classes) {
+      const box = document.getElementById("chat-history");
+      const div = document.createElement("div");
+      div.className = `p-2.5 rounded-xl shadow-xs ${classes}`;
+      div.innerHTML = `<div class="text-[10px] font-bold opacity-80 mb-0.5">${sender}</div><div class="whitespace-pre-line leading-relaxed">${text}</div>`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+  </script>
+</body>
+</html>
